@@ -1,5 +1,13 @@
 # Database roles and users
 
+> **Migrated 2026-11-23 to a free M0 cluster** (`custody.kmwcqqh`, MongoDB 8.0) because the hackathon M10 was deleted.
+> M0 has no custom DB roles, so `agent_svc`, `scanner_svc` and `admin_svc` share one login: layer 2 (database-level ledger
+> immutability and scanner-only writes to `custody_events`) is NOT enforced. Layer 1 (only `agent/ledger.py` -> `append()` ->
+> `insert_one`; scanner service is the only code writing `custody_events`) still applies. Expected failures: the 5 role checks
+> in this file and `test_agent_db_user_cannot_rewrite_its_decisions`. Everything else passes (422 tests).
+> The M10 results are in git history.
+
+
 Created 2026-11-14 with the Atlas CLI on the project's M10 cluster (`cluster0.fmdhjr.mongodb.net`).
 **Layer 2 (database-level) immutability is active**: custom roles work, so `agent_svc` physically cannot edit or delete the ledger.
 Layer 1 (app-level: only `agent/ledger.py` → `append()` → `insert_one`) still applies on top.

@@ -20,3 +20,8 @@ dist/
 
 # private notes
 PERSON_A_PLAN.md
+
+# local DB backups (may contain data)
+backups/
+atlas-credentials.env
+logs/

@@ -130,6 +130,46 @@ cd dashboard && npm install && npm run dev   # http://localhost:5173
 The lab services read `SCANNER_URL` from the process environment and do not load `.env` themselves, so export it first
 (the agent loads `.env` on its own). In dev, Vite proxies `/api` to `http://localhost:8000`, so there is no CORS setup.
 
+### Option C: the real stack with no API keys (scripted model, Windows)
+
+No Groq or ElevenLabs key? The agent can replay a recorded model run (`DEMO_SCRIPTED=1`). Only the model is replaced:
+the policy gate, lab services, scanner, ledger and Atlas are all real, and requests are parsed by a regex parser instead
+of an LLM. You still need Atlas and the three MongoDB URIs in `.env`.
+
+```powershell
+# 1. reset demo data and start the five lab services, scanner and agent in scripted mode
+powershell -ExecutionPolicy Bypass -File scripts/reset_demo.ps1 -Scripted
+# 2. dashboard (second terminal)
+cd dashboard; npm install; npm run dev          # http://localhost:5173 , pick user:jlee
+# 3. type exactly this request, then press Confirm on the read-back
+#    "Move TS-1042 from Freezer B to Sequencing Station 3 for 2 PM."
+```
+
+Or without the dashboard:
+
+```powershell
+$b = @{user_id="user:jlee"; text="Move TS-1042 from Freezer B to Sequencing Station 3 for 2 PM."} | ConvertTo-Json
+Invoke-RestMethod -Method Post http://localhost:8000/transfers -ContentType application/json -Body $b       # -> TR-0003
+$c = @{user_id="user:jlee"; method="button"} | ConvertTo-Json
+Invoke-RestMethod -Method Post http://localhost:8000/transfers/TR-0003/confirm -ContentType application/json -Body $c
+```
+
+The transfer goes `reserved` → `checked_out` → `in_transit` → `received`, with a decision, outcome and scanner
+verification in the ledger for every step (about 15 seconds at `DEMO_SPEED=60`). Stop everything with
+`powershell -File scripts/stop_all.ps1`; service logs are in `logs/`.
+
+Limits of scripted mode (`demo/script.json`):
+- It replays **one** run: beat 1 for TS-1042, Freezer B to Sequencing Station 3. Other requests parse, but the model's
+  recorded tool calls will not match them.
+- It is bound to transfer id **TR-0003**, which is the first transfer after a reset. Always start with `reset_demo.ps1 -Scripted`
+  and run the request once. A second request, or a restart without a reset, needs another reset.
+- Beats 2 to 4 (approval, revoke, auditor) need a live model or their own recorded scripts. To rehearse them visually use
+  Option A (the mock backend). To record a script from a live run, wrap the model in `RecordingLLM` (`agent/scripted.py`).
+- The unit and scenario tests need no keys at all: `.venv\Scripts\python.exe -m pytest -q tests/test_beats.py`.
+
+The `.sh` equivalents in `CLAUDE.md` (`scripts/run_all.sh`, `scripts/reset_demo.sh`) were never written; on Windows use the
+`.ps1` scripts above. Without `-Scripted` they start the agent in live mode, which needs a valid `GROQ_API_KEY`.
+
 ### Tests
 
 ```bash

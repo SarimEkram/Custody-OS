@@ -1,0 +1,127 @@
+[
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_1",
+        "type": "function",
+        "function": {
+          "name": "parse_request",
+          "arguments": "{\"reason\": \"scripted demo\", \"sample_id\": \"TS-1042\", \"window\": \"2 PM\", \"from\": \"FZ-B\", \"to\": \"SEQ-3\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_2",
+        "type": "function",
+        "function": {
+          "name": "lookup_sample",
+          "arguments": "{\"reason\": \"scripted demo\", \"sample_id\": \"TS-1042\"}"
+        }
+      },
+      {
+        "id": "call_3",
+        "type": "function",
+        "function": {
+          "name": "reserve_station",
+          "arguments": "{\"reason\": \"scripted demo\", \"station_id\": \"SEQ-3\", \"window\": \"2 PM\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_4",
+        "type": "function",
+        "function": {
+          "name": "request_courier",
+          "arguments": "{\"reason\": \"scripted demo\", \"window\": \"2 PM\", \"from\": \"FZ-B\", \"to\": \"SEQ-3\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_5",
+        "type": "function",
+        "function": {
+          "name": "notify",
+          "arguments": "{\"reason\": \"scripted demo\", \"user_id\": \"user:jlee\", \"message\": \"Transfer of TS-1042 to Sequencing Station 3 is booked\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_6",
+        "type": "function",
+        "function": {
+          "name": "request_confirmation",
+          "arguments": "{\"reason\": \"scripted demo\", \"summary\": \"I'll check out TS-1042 from Freezer B and send it to Sequencing Station 3 for 2 PM. Confirm?\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_7",
+        "type": "function",
+        "function": {
+          "name": "checkout_sample",
+          "arguments": "{\"reason\": \"scripted demo\", \"sample_id\": \"TS-1042\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_8",
+        "type": "function",
+        "function": {
+          "name": "handoff_to_courier",
+          "arguments": "{\"reason\": \"scripted demo\", \"transfer_id\": \"TR-0003\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": null,
+    "tool_calls": [
+      {
+        "id": "call_9",
+        "type": "function",
+        "function": {
+          "name": "deliver",
+          "arguments": "{\"reason\": \"scripted demo\", \"transfer_id\": \"TR-0003\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": "TS-1042 is at Sequencing Station 3.",
+    "tool_calls": null
+  }
+]
